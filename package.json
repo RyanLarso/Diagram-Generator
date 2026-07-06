@@ -1,0 +1,32 @@
+{
+  "name": "s26-midterm-project-ryanlarso",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/se4200/s26-midterm-project-RyanLarso.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/se4200/s26-midterm-project-RyanLarso/issues"
+  },
+  "homepage": "https://github.com/se4200/s26-midterm-project-RyanLarso#readme",
+  "dependencies": {
+    "@langchain/core": "^1.1.39",
+    "@langchain/langgraph": "^1.2.7",
+    "@langchain/ollama": "^1.2.6",
+    "@mermaid-js/parser": "^1.1.0",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "mongoose": "^9.4.1",
+    "ollama": "^0.6.3",
+    "zod": "^4.3.6"
+  }
+}

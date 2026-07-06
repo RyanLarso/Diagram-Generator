@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codebase Visualizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="app">
+
+        <div v-if="loading" class="loading-overlay">
+            <div class="loading-card">
+                <div class="spinner"></div>
+                <p class="loading-text">{{loadingMessage}}</p>
+            </div>
+        </div>
+
+        <div v-if="currentPage === 'home'" class="page home-page">
+            <div class="home-hero">
+                <div class="home-badge">AI-Powered</div>
+                <h1>Codebase Visualizer</h1>
+                <p class="home-subtitle">Generate beautiful diagrams from your codebase instantly</p>
+            </div>
+
+            <div class="home-card">
+                <div class="form-group">
+                    <label>Directory Path</label>
+                    <input v-model="directoryPath" placeholder="/path/to/your/project" class="path-input">
+                </div>
+
+                <div class="form-group">
+                    <label>Diagram Type</label>
+                    <select v-model="selectedDiagramType" class="diagram-select">
+                        <option disabled value="">Choose a diagram type...</option>
+                        <option v-for="type in diagramTypes" :value="type">{{type}}</option>
+                    </select>
+                </div>
+
+                <button @click="goClicked" class="btn-go">Generate Diagram</button>
+                <button @click="goHistory" class="btn-history">View History</button>
+            </div>
+        </div>
+
+        <div v-if="currentPage === 'diagram'" class="page diagram-page">
+            <div class="top-bar">
+                <button @click="goBack" class="btn-back">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+                    Back
+                </button>
+                <span class="top-bar-title">{{selectedDiagramType}}</span>
+                <div class="top-bar-actions">
+                    <button @click="differentDiagram" class="btn-different">Switch Type</button>
+                    <button @click="saveDiagram" class="btn-save">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                        Save
+                    </button>
+                </div>
+            </div>
+
+            <div class="diagram-layout">
+                <div class="file-structure">
+                    <h3>File Structure</h3>
+                    <ul>
+                        <li v-for="entry in fileStructure" :class="entry.type">
+                            <span v-if="entry.type === 'folder'">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>
+                                {{entry.label}}
+                            </span>
+                            <span v-else>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                {{entry.label}}
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="diagram-area">
+                    <div class="diagram-box">
+                        <div id="diagram-render"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="currentPage === 'history'" class="page history-page">
+            <div class="top-bar">
+                <button @click="goBack" class="btn-back">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+                    Back
+                </button>
+                <span class="top-bar-title">Saved Diagrams</span>
+                <div></div>
+            </div>
+
+            <div class="history-grid">
+                <div v-for="(item, index) in savedDiagrams" class="history-card" @click="openDiagram(item)">
+                    <div class="history-card-header">
+                        <div class="history-card-info">
+                            <span class="history-type">{{item.diagramType}}</span>
+                            <span class="history-dir">{{item.directory}}</span>
+                        </div>
+                        <button @click.stop="deleteDiagram(index)" class="btn-delete">
+                            <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="currentColor"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                        </button>
+                    </div>
+                    <div class="history-diagram-box">
+                        <div :id="'history-diagram-' + item._id" class="history-diagram-render"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="savedDiagrams.length === 0" class="history-empty">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <p>No saved diagrams yet</p>
+            </div>
+        </div>
+
+        <div v-if="savedToast" class="save-toast">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Diagram saved
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script src="index.js"></script>
+</body>
+
+</html>
